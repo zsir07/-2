@@ -1,0 +1,39 @@
+
+name: Build Photon Sphere APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Chinese Android project
+        run: |
+          unzip -q Photon-Sphere-Android-Chinese.zip -d /tmp/photon
+          cp -a /tmp/photon/photon-src/. .
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Photon-Sphere-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
